@@ -268,6 +268,15 @@ export class SupabaseRepository {
     // Live clips, plus removed ones whose upload link could still be used (2 hours).
     // Anything not confirmed counts at its kind's maximum, since a link can carry that much.
     const cutoff = new Date(Date.now() - UPLOAD_LINK_MS).toISOString();
+    // An upload never confirmed before its link died is abandoned: expire it so it stops
+    // holding a full-size slot. The sweep below then removes any file it left.
+    const expired = await supabase
+      .from("recipe_clips")
+      .update({ status: "rejected" })
+      .eq("book_id", bookId)
+      .eq("status", "pending")
+      .lt("created_at", cutoff);
+    raise(expired.error);
     const { data: rows, error: rowsError } = await supabase
       .from("recipe_clips")
       .select("recipe_id, kind, status, size_bytes, storage_path")
