@@ -63,7 +63,7 @@ export function HomeScreen({
           <>
             <span className="mb-3 flex items-center gap-2 text-headline-semibold text-text-primary lg:hidden">
               <img src="/logo.png" alt="" width={28} height={28} className="size-7 rounded-lg" />
-              Hand Me Down
+              Sagree&apos;s Kitchen
             </span>
             <Greeting />
           </>

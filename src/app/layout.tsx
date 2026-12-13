@@ -13,9 +13,9 @@ const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: "400", variable: "-
 const plexSans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["300", "600"], variable: "--font-plex-sans", display: "swap", preload: false });
 
 export const metadata: Metadata = {
-  title: "Hand Me Down",
-  description: "Our family recipe book.",
-  appleWebApp: { capable: true, title: "Hand Me Down", statusBarStyle: "default" },
+  title: "Sagree's Kitchen",
+  description: "Sagree's family recipe book.",
+  appleWebApp: { capable: true, title: "Sagree's Kitchen", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

@@ -9,7 +9,7 @@ import { AppError } from "@/lib/errors";
 import { formatQuantity } from "@/lib/fractions";
 import { reencodeUpload } from "@/lib/validation/upload";
 import { assertSupabaseConfigured, pdfExportEnabled } from "@/lib/config";
-import { normalizeBookName, UNDO_WINDOW_MS } from "@/lib/constants";
+import { DEFAULT_BOOK_NAME, normalizeBookName, UNDO_WINDOW_MS } from "@/lib/constants";
 import { MAX_ALBUMS, MAX_EMBEDDED_PHOTOS, MAX_KITCHENS, MAX_PHOTOS, MAX_RECIPES, MAX_SNAPSHOT_CHARS, SHARED_FAVOURITE_USER } from "@/lib/limits";
 import { assertCanonicalExportPath, assertCanonicalMediaPath, exportObjectPath, mediaObjectPath } from "@/lib/storage-path";
 import { createServiceClient } from "@/lib/supabase/server";
@@ -220,7 +220,7 @@ export class SupabaseRepository {
     const { data: existing, error } = await supabase.from("books").select("id").eq("id", bookId).maybeSingle();
     raise(error);
     if (existing) return { bookId, created: false };
-    const inserted = await supabase.from("books").insert({ id: bookId, title: "The Fam", is_example: true });
+    const inserted = await supabase.from("books").insert({ id: bookId, title: DEFAULT_BOOK_NAME, is_example: true });
     raise(inserted.error);
     const kitchen = await supabase.from("kitchens").insert({
       id: "10000000-0000-4000-8000-000000000011",
@@ -741,10 +741,11 @@ export class SupabaseRepository {
             photos: await Promise.all(
               album.photos.map(async (photo) => {
                 let src = "";
+                // Claim the slot before awaiting, or every parallel read passes the cap check.
                 if (embed && embedded < MAX_EMBEDDED_PHOTOS) {
+                  embedded += 1;
                   const file = await this.readMedia(principal, photo.mediaId);
                   src = `data:${file.mime};base64,${file.bytes.toString("base64")}`;
-                  embedded += 1;
                 }
                 return { src, caption: photo.caption, meta: photo.meta };
               }),

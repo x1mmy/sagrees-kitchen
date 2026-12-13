@@ -1,4 +1,4 @@
--- Hand Me Down, one shared book, server-only.
+-- Sagree's Kitchen, one shared book, server-only.
 -- The browser never connects as anon or authenticated.
 -- Do not apply this file to the remote project until that target is approved.
 -- Safe to re-run: tables use IF NOT EXISTS, seed rows use ON CONFLICT DO NOTHING.
@@ -174,7 +174,7 @@ grant all on all sequences in schema public to service_role;
 
 -- The one shared book. Fixed id, looked up by the server as HMD_BOOK_ID or this default.
 insert into public.books (id, title, is_example)
-values ('10000000-0000-4000-8000-000000000001', 'The Fam', true)
+values ('10000000-0000-4000-8000-000000000001', 'Our Family', true)
 on conflict (id) do nothing;
 
 insert into public.kitchens (id, book_id, name)

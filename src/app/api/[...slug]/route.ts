@@ -22,7 +22,8 @@ function json(body: unknown, status = 200): Response {
 }
 
 function clientIp(request: Request): string {
-  const vercel = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  // Only Vercel's edge sets this header; anywhere else a client could forge it.
+  const vercel = process.env.VERCEL ? request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() : undefined;
   if (vercel) return vercel.slice(0, 80);
   const ip = (request as NextRequest & { ip?: string }).ip;
   if (ip) return ip.slice(0, 80);
@@ -65,7 +66,7 @@ async function dispatch(request: Request, slug: string[]): Promise<Response> {
   if (a === "books" && b) assertSharedBook(b);
 
   if (a === "books" && !b && method === "POST") {
-    return json(await repo.createBookFromDraft(principal, { draftKey: "shared-book", title: "The Fam", kitchenName: "Our Kitchen" }));
+    return json(await repo.createBookFromDraft(principal, { draftKey: "shared-book", title: "Our Family", kitchenName: "Our Kitchen" }));
   }
 
   if (a === "books" && b && c === "recipes" && !d && method === "POST") {

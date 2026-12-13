@@ -1,6 +1,6 @@
 import { AppError } from "@/lib/errors";
 
-/** Seeded by the migration as "The Fam". */
+/** Seeded by the migration as "Our Family". */
 export const DEFAULT_BOOK_ID = "10000000-0000-4000-8000-000000000001";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
