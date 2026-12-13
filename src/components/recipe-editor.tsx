@@ -11,7 +11,10 @@ import { Input } from "@/components/base/input/input";
 import { Select, SelectItem } from "@/components/base/select/select";
 import { Textarea } from "@/components/base/textarea/textarea";
 import { toast } from "@/components/base/toast/toast";
+import { ClipEditor, EMPTY_CLIP_DRAFT, saveClips, type ClipDraft } from "@/components/recipe-clips";
 import { ApiError, api } from "@/lib/client-api";
+import { shrinkPhoto, uploadMessage } from "@/lib/client-upload";
+import { isAppError } from "@/lib/errors";
 import { formatIngredientLines, parseIngredientLines } from "@/lib/ingredients";
 import { COURSE_LABEL } from "@/lib/format";
 import { COURSES, type Course, type RecipeDetail } from "@/lib/types";
@@ -45,6 +48,7 @@ export function RecipeEditor({
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [removePhoto, setRemovePhoto] = useState(false);
+  const [clipDraft, setClipDraft] = useState<ClipDraft>(EMPTY_CLIP_DRAFT);
   const picker = useRef<HTMLInputElement>(null);
   const shownPhoto = photoPreview ?? (removePhoto ? null : (recipe?.heroUrl ?? null));
   const kitchenName = kitchens.find((kitchen) => kitchen.id === kitchenId)?.name ?? "Kitchen";
@@ -73,21 +77,22 @@ export function RecipeEditor({
     setRemovePhoto(true);
   }
 
-  async function savePhoto(id: string): Promise<boolean> {
+  /** Null when the photo saved (or nothing changed), otherwise a plain reason. */
+  async function savePhoto(id: string): Promise<string | null> {
     try {
       if (photoFile) {
         const form = new FormData();
-        form.set("file", photoFile);
+        form.set("file", await shrinkPhoto(photoFile));
         const response = await fetch(`/api/books/${bookId}/recipes/${id}/photo`, { method: "POST", body: form });
-        return response.ok;
+        return response.ok ? null : await uploadMessage(response, "photo");
       }
       if (removePhoto && recipe?.heroUrl) {
         const response = await fetch(`/api/books/${bookId}/recipes/${id}/photo`, { method: "DELETE" });
-        return response.ok;
+        return response.ok ? null : await uploadMessage(response, "photo");
       }
-      return true;
+      return null;
     } catch {
-      return false;
+      return "The photo didn't upload. Check the connection and try again from Edit.";
     }
   }
 
@@ -121,16 +126,19 @@ export function RecipeEditor({
         : (await api<{ id: string }>(`/api/books/${bookId}/recipes`, { method: "POST", body: JSON.stringify(body) })).id;
       if (recipeBy.trim()) localStorage.setItem("hmd-recipe-by", recipeBy.trim());
       if (deviceName.trim()) localStorage.setItem("hmd-device-name", deviceName.trim());
-      if (await savePhoto(id)) toast.success(recipe ? "Changes saved" : "Added to the book");
-      else toast.error("Recipe saved, but the photo did not upload. Try again from Edit.");
+      const photoProblem = await savePhoto(id);
+      const clipProblems = await saveClips(bookId, id, clipDraft);
+      const problems = [photoProblem, ...clipProblems].filter((item): item is string => Boolean(item));
+      if (!problems.length) toast.success(recipe ? "Changes saved" : "Added to the book");
+      else toast.error("The recipe saved, but not everything uploaded", { description: problems.join(" ") });
       router.push(`/recipes/${id}`);
       router.refresh();
     } catch (caught) {
       setError(
         caught instanceof ApiError && caught.status === 409
           ? "Someone else saved this recipe a moment ago. Reload to see their version."
-          : caught instanceof ApiError
-            ? caught.message
+          : caught instanceof ApiError || isAppError(caught)
+            ? caught.message // ApiError from the server, AppError from checks on this phone (like a missing ingredient)
             : "Could not save. Check the connection and try again.",
       );
       setSaving(false);
@@ -231,6 +239,8 @@ export function RecipeEditor({
             />
           </Card>
 
+          <ClipEditor existing={recipe?.clips ?? []} draft={clipDraft} onChange={setClipDraft} />
+
           <Card title="Ingredients">
             <Textarea
               label="One per line"
@@ -253,7 +263,7 @@ export function RecipeEditor({
           ) : null}
 
           <Button type="submit" disabled={saving} className={cx(BIG, "w-full")}>
-            {saving ? "Saving" : recipe ? "Save changes" : "Add to the book"}
+            {saving ? (clipDraft.added.length ? "Uploading, keep this open" : "Saving") : recipe ? "Save changes" : "Add to the book"}
           </Button>
         </div>
 

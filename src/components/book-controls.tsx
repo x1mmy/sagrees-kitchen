@@ -131,7 +131,7 @@ export function TitleInput({ bookId, title }: { bookId: string; title: string })
     <InlineName
       value={title}
       label="Book title"
-      displayClass="text-display-4-bold text-text-primary"
+      displayClass="title-display text-display-4-bold text-text-primary"
       save={async (next) => {
         const response = await fetch(`/api/books/${bookId}`, {
           method: "PATCH",

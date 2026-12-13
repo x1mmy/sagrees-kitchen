@@ -1,3 +1,5 @@
+import type { ClipView } from "@/lib/clips";
+
 export const COURSES = ["mains", "sweets", "bakes", "sides"] as const;
 export type Course = (typeof COURSES)[number];
 
@@ -59,6 +61,8 @@ export type RecipeDetail = RecipeCard & {
   canEdit: boolean;
   deletedAt: number | null;
   bookId: string;
+  /** Ready video clips and voice notes, oldest first. */
+  clips: ClipView[];
 };
 
 export type RecipeInput = {

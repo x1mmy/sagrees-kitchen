@@ -11,6 +11,7 @@ import { Drawer, DrawerBody, DrawerHeader } from "@/components/base/drawer/drawe
 import { Input } from "@/components/base/input/input";
 import { Select, SelectItem } from "@/components/base/select/select";
 import { toast } from "@/components/base/toast/toast";
+import { shrinkPhoto, uploadMessage } from "@/lib/client-upload";
 import type { AlbumView } from "@/lib/types";
 import { cx } from "@/utils/cx";
 
@@ -181,18 +182,18 @@ function AddPhotoSheet({
       return;
     }
     const form = new FormData();
-    form.set("file", file);
+    form.set("file", await shrinkPhoto(file));
     form.set("albumId", destination);
     form.set("caption", caption);
     if (kitchenId) form.set("kitchenId", kitchenId);
     setBusy(true);
     try {
       const response = await fetch(`/api/books/${bookId}/media`, { method: "POST", body: form });
-      const body = (await response.json().catch(() => ({}))) as { message?: string; photoId?: string };
       if (!response.ok) {
-        setError(body.message ?? "That file could not be used. Try a JPEG, PNG or WebP photo.");
+        setError(await uploadMessage(response, "photo"));
         return;
       }
+      const body = (await response.json().catch(() => ({}))) as { photoId?: string };
       setCaption("");
       setPendingFile(null);
       onAdded(body.photoId ?? "", destination);
@@ -245,7 +246,7 @@ function AddPhotoSheet({
           <label
             className={cx(
               BIG,
-              "flex cursor-pointer items-center justify-center gap-2 bg-button-primary text-text-white shadow-xs focus-within:ring-2 focus-within:ring-border-focus-ring",
+              "flex cursor-pointer items-center justify-center gap-2 bg-button-primary text-button-primary-foreground shadow-xs focus-within:ring-2 focus-within:ring-border-focus-ring",
               busy && "pointer-events-none opacity-60",
             )}
           >

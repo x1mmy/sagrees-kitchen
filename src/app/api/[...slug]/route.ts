@@ -33,7 +33,7 @@ function clientIp(request: Request): string {
 function fail(error: unknown): Response {
   if (isAppError(error)) return json({ message: error.message }, error.status);
   console.error(error);
-  return json({ message: "Something went wrong" }, 500);
+  return json({ message: "Something went wrong on our side. Try again in a moment." }, 500);
 }
 
 async function readJson<T>(request: Request): Promise<T> {
@@ -80,6 +80,28 @@ async function dispatch(request: Request, slug: string[]): Promise<Response> {
     if (!(file instanceof File)) return json({ message: "Choose a photo" }, 422);
     const bytes = new Uint8Array(await file.arrayBuffer());
     return json(await repo.setRecipePhoto(principal, b, d, { bytes, declaredMime: file.type || "application/octet-stream" }), 201);
+  }
+
+  if (a === "books" && b && c === "recipes" && d && e === "clips" && method === "POST") {
+    const body = await readJson<{ kind: string; mime: string; size: number; durationMs: number; caption: string }>(request);
+    return json(await repo.startClip(principal, b, d, body), 201);
+  }
+
+  if (a === "books" && b && c === "clips" && d && e === "ready" && method === "POST") {
+    return json(await repo.finishClip(principal, b, d));
+  }
+
+  if (a === "books" && b && c === "clips" && d && !e && method === "DELETE") {
+    await repo.deleteClip(principal, b, d);
+    return json({ ok: true });
+  }
+
+  if (a === "clips" && b && method === "GET") {
+    // The player streams straight from private storage through a one-hour link.
+    return new Response(null, {
+      status: 302,
+      headers: { location: await repo.clipPlaybackUrl(principal, b), "cache-control": "private, max-age=600" },
+    });
   }
 
   if (a === "books" && b && c === "recipes" && d && e === "photo" && method === "DELETE") {

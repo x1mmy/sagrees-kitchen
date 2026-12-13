@@ -15,7 +15,7 @@ export function ScreenHeader({ eyebrow, title, action }: { eyebrow?: ReactNode; 
     <header className="flex items-end justify-between gap-3 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+24px)] lg:px-0 lg:pb-4 lg:pt-14">
       <div className="min-w-0 flex-1">
         {eyebrow ? <div className="text-body-medium text-text-secondary">{eyebrow}</div> : null}
-        <h1 className="truncate text-display-4-bold text-text-primary lg:text-display-3-bold">{title}</h1>
+        <h1 className="title-display truncate text-display-4-bold text-text-primary lg:text-display-3-bold">{title}</h1>
       </div>
       {action ? <div className="shrink-0 pb-1">{action}</div> : null}
     </header>
@@ -98,20 +98,10 @@ export function Row({
   );
 }
 
-/** Square photo or a handwritten stand-in when a recipe has no photo. */
-export function Thumb({ src, note, className }: { src: string | null; note?: string; className?: string }) {
+/** Square photo, or Winnie the Pini when a recipe has no photo. */
+export function Thumb({ src, className }: { src: string | null; note?: string; className?: string }) {
   if (src) return <img src={src} alt="" loading="lazy" className={cx("size-12 rounded-xl object-cover", className)} />;
-  return (
-    <span
-      aria-hidden
-      className={cx(
-        "flex size-12 items-center justify-center overflow-hidden rounded-xl bg-accent-50 p-1 text-center text-body-2-medium font-hand text-accent-700",
-        className,
-      )}
-    >
-      {note ? note.split(" ").slice(0, 3).join(" ") : ""}
-    </span>
-  );
+  return <span aria-hidden className={cx("winnie-tile block size-12 rounded-xl", className)} />;
 }
 
 /** Big tap targets for phone thumbs, layered onto BoardUI buttons. */

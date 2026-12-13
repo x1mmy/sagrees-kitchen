@@ -17,10 +17,23 @@
    * → color/...).
    * --------------------------------------------------------------------------*/
   --color-slate-200:   #ebeff5;
-  --color-neutral-100: #f7f7f7;
-  --color-neutral-200: #ebebeb;
-  --color-neutral-925: #121212;
   --color-blue-400:    #3392ff;
+
+  /* Sagree's Kitchen: the whole neutral ramp leans toward still pond water,
+   * so every surface, hairline and text role picks up a faint aqua tint.
+   * Light steps carry a clear aqua wash; text steps stay near-neutral. */
+  --color-neutral-50:  #f2fafa;
+  --color-neutral-100: #e6f6f6;
+  --color-neutral-200: #d3ecec;
+  --color-neutral-300: #b8dcdc;
+  --color-neutral-400: #8fb0b0;
+  --color-neutral-500: #5b7674;
+  --color-neutral-600: #4a5e5c;
+  --color-neutral-700: #384a48;
+  --color-neutral-800: #243533;
+  --color-neutral-900: #172624;
+  --color-neutral-925: #121d1c;
+  --color-neutral-950: #0f1a19;
 
   /* ----- Accent ramp ---------------------------------------------------------
    * The CTA hue. Interactive/selection surfaces (primary button gradient,
@@ -32,24 +45,34 @@
    * primitives above. Content/data blues (charts, status chips, calendar
    * events, info notifications) deliberately keep referencing blue-*.
    * --------------------------------------------------------------------------*/
-  --color-accent-50: #fff4f1;
-  --color-accent-100: #ffe6df;
-  --color-accent-200: #ffccbf;
-  --color-accent-300: #ffa792;
-  --color-accent-400: #f57c5f;
-  --color-accent-500: #dc4a2d;
-  --color-accent-600: #c23c22;
-  --color-accent-700: #a1311c;
-  --color-accent-800: #842b1b;
-  --color-accent-900: #6e271b;
-  --color-accent-950: #3c100a;
+  /* Sagree's Kitchen aqua, bright like a Chrome cyan tab group. Primary
+   * buttons are light aqua (200 to 300) with 950 text (10:1). As text on
+   * white, use 600 or darker (4.9:1). */
+  --color-accent-50: #ecfbfd;
+  --color-accent-100: #cff4f8;
+  --color-accent-200: #a5e8f0;
+  --color-accent-300: #6fd6e3;
+  --color-accent-400: #34bfd0;
+  --color-accent-500: #0fa3b5;
+  --color-accent-600: #0a7d8c;
+  --color-accent-700: #0d6977;
+  --color-accent-800: #115662;
+  --color-accent-900: #134853;
+  --color-accent-950: #062e36;
+
+  /* Leaf green and peony blush, for the moments (art tiles, success),
+   * never for chrome. */
+  --color-leaf-500: #4f8f5c;
+  --color-leaf-700: #3a6c45;
+  --color-blush-100: #f7e6e8;
+  --color-blush-200: #efcfd4; /* Winnie the Pini's background, so art tiles blend */
 
   /* ----- Typography ----------------------------------------------------------
    * Font sizes, weights, line-heights, and tracking all match Tailwind v4
    * defaults. The only override is the family: Inter, loaded via next/font
    * in app/layout.tsx, which exposes --font-inter to the document.
    * --------------------------------------------------------------------------*/
-  /* Hand Me Down: the platform face, so it reads as a native app
+  /* The platform face for the interface, so it reads as a native app
    * (SF Pro on iPhone and Mac, Roboto on Android, Segoe on Windows). */
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui,
                "Segoe UI", Roboto, "Helvetica Neue", sans-serif,
@@ -57,6 +80,8 @@
                "Noto Color Emoji";
   /* Margin notes in the family's handwriting. */
   --font-hand: var(--font-caveat), "Bradley Hand", cursive;
+  /* Storybook serif for the book name and recipe titles only. */
+  --font-display: var(--font-young-serif), Georgia, serif;
 
   /* Monospace ramp for code blocks. Loaded via next/font in app/layout.tsx
    * (--font-mono-source → JetBrains Mono). Figma's spec uses IBM Plex Mono;
@@ -177,6 +202,7 @@
   --color-foreground-disabled-danger:    var(--color-red-300);
   --color-input-disabled-foreground:     var(--color-neutral-300);
   --color-icon-button-disabled-foreground: var(--color-neutral-300);
+  --color-button-primary-foreground: var(--color-accent-950);
   --color-button-primary-disabled-foreground: var(--color-neutral-400);
 
   /* Text */
@@ -414,9 +440,9 @@
   --color-chart-agents-bar-active: var(--color-purple-400);
 
   /* Button gradients */
-  --gradient-button-primary-default:  linear-gradient(180deg, var(--color-accent-500)    0%, var(--color-accent-600)    100%);
-  --gradient-button-primary-hover:    linear-gradient(180deg, var(--color-accent-400)    0%, var(--color-accent-500)    100%);
-  --gradient-button-primary-active:   linear-gradient(180deg, var(--color-accent-600)    0%, var(--color-accent-700)    100%);
+  --gradient-button-primary-default:  linear-gradient(180deg, var(--color-accent-200)    0%, var(--color-accent-300)    100%);
+  --gradient-button-primary-hover:    linear-gradient(180deg, var(--color-accent-100)    0%, var(--color-accent-200)    100%);
+  --gradient-button-primary-active:   linear-gradient(180deg, var(--color-accent-300)    0%, var(--color-accent-400)    100%);
   --gradient-button-primary-disabled: linear-gradient(180deg, var(--color-neutral-200) 0%, var(--color-neutral-300) 100%);
 
   --gradient-button-danger-default:   linear-gradient(180deg, var(--color-red-500) 0%, var(--color-red-600) 100%);
@@ -659,6 +685,7 @@
   --color-foreground-disabled-danger: var(--color-foreground-disabled-danger);
   --color-input-disabled-foreground:  var(--color-input-disabled-foreground);
   --color-icon-button-disabled-foreground: var(--color-icon-button-disabled-foreground);
+  --color-button-primary-foreground: var(--color-button-primary-foreground);
   --color-button-primary-disabled-foreground: var(--color-button-primary-disabled-foreground);
 
   --color-text-primary:         var(--color-text-primary);
