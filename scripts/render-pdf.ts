@@ -4,7 +4,7 @@ import type { ExportSnapshot } from "../src/lib/types";
 
 async function main() {
   const input = process.argv[2];
-  const output = process.argv[3] ?? "hand-me-down.pdf";
+  const output = process.argv[3] ?? "sagrees-kitchen.pdf";
   if (!input) {
     console.error("Usage: tsx scripts/render-pdf.ts snapshot.json [out.pdf]");
     process.exit(1);

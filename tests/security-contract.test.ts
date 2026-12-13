@@ -64,9 +64,9 @@ describe("print snapshot", () => {
     const snapshot: ExportSnapshot = {
       version: 1,
       bookId: BOOK,
-      title: "The Fam",
+      title: "Our Family",
       subtitle: "Family edition",
-      clothId: "olive",
+      clothId: "aqua",
       bleed: false,
       capturedAt: "2026-11-07T00:00:00.000Z",
       recipes: [
@@ -93,7 +93,7 @@ describe("print snapshot", () => {
     };
     const html = renderPrintHtml(snapshot);
     expect(html).not.toContain("data:image");
-    expect(paginate(snapshot).some((page) => page.kind === "cover" && page.title === "The Fam")).toBe(true);
+    expect(paginate(snapshot).some((page) => page.kind === "cover" && page.title === "Our Family")).toBe(true);
     expect(html).toContain("From Nani");
   });
 });

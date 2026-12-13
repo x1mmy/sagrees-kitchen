@@ -9,7 +9,7 @@ export const FOOTER_TEXT = "Built by Stash Labs.";
 /** Soft-delete undo window. */
 export const UNDO_WINDOW_MS = 6_000;
 
-export const DEFAULT_BOOK_NAME = "The Fam";
+export const DEFAULT_BOOK_NAME = "Our Family";
 
 export function normalizeBookName(raw: string): string {
   const trimmed = raw.trim().slice(0, 40);

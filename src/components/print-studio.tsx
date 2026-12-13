@@ -10,6 +10,7 @@ import { IconButton } from "@/components/base/buttons/icon-button";
 import { Switch } from "@/components/base/switch/switch";
 import { tween } from "@/components/motion";
 import { paginate, type PrintPage } from "@/lib/print/paginate";
+import { qrSvg } from "@/lib/print/qr";
 import { COVER_CLOTHS, type CoverId, type ExportSnapshot } from "@/lib/types";
 import { cx } from "@/utils/cx";
 
@@ -170,7 +171,9 @@ function PageView({ page }: { page: PrintPage }) {
             exit={{ opacity: 0 }}
             transition={reduce ? { duration: 0 } : tween(0.28)}
           >
-            <h2 className="text-title-1-semibold">{page.title}</h2>
+            {/* The pressed-peony seal: Winnie the Pini, the same on every cloth. */}
+            <img src="/logo.png" alt="" className="mb-2 aspect-square w-[34%] shrink-0 rounded-full object-cover shadow-md ring-4 ring-white/70" />
+            <h2 className="title-display text-title-1-semibold">{page.title}</h2>
             <p className="text-body-regular opacity-80">{page.subtitle}</p>
           </motion.div>
         </AnimatePresence>
@@ -232,7 +235,27 @@ function PageView({ page }: { page: PrintPage }) {
           ))}
         </ol>
       </div>
-      <PageNumber n={page.pageNumber} />
+      <div className="flex items-end justify-between gap-3">
+        {page.clipCount > 0 ? <ClipQr recipeId={page.recipeId} count={page.clipCount} /> : <span />}
+        <PageNumber n={page.pageNumber} />
+      </div>
     </section>
+  );
+}
+
+/** Scan from the printed page to watch the clips and hear the voice notes. */
+function ClipQr({ recipeId, count }: { recipeId: string; count: number }) {
+  // The site's own address is only known in the browser; render after mount.
+  const [svg, setSvg] = useState<string | null>(null);
+  useEffect(() => {
+    setSvg(qrSvg(`${window.location.origin}/recipes/${recipeId}`));
+  }, [recipeId]);
+  return (
+    <div className="flex items-center gap-2">
+      <span className="block size-14 shrink-0 lg:size-16" aria-hidden dangerouslySetInnerHTML={svg ? { __html: svg } : undefined} />
+      <span className="max-w-28 font-hand text-body-medium leading-tight text-accent-800">
+        Scan to watch and listen ({count} {count === 1 ? "clip" : "clips"})
+      </span>
+    </div>
   );
 }

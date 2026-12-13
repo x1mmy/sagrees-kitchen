@@ -1,4 +1,4 @@
-/* Hand Me Down app-level rules, loaded after BoardUI's globals. */
+/* Sagree's Kitchen app-level rules, loaded after BoardUI's globals. */
 
 :root {
   --tabbar-h: 56px;
@@ -21,6 +21,20 @@ body {
   select {
     font-size: 16px;
   }
+}
+
+/* Storybook serif for the book name and recipe titles. Unlayered so it beats
+ * the composite type utilities' family and weight (Young Serif has one weight). */
+.title-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* A recipe with no photo: Winnie the Pini peeks in from the lower right on
+ * blush, and the handwritten note sits in the calm space on the left. */
+.winnie-tile {
+  background: var(--color-blush-200) url("/winnie-tile.webp") right bottom / auto 100% no-repeat;
 }
 
 /* Horizontal shelves scroll without a visible bar. */

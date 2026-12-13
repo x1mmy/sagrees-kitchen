@@ -25,6 +25,9 @@ export type PrintPage =
       steps: { n: number; text: string }[];
       continued: boolean;
       showNote: boolean;
+      recipeId: string;
+      /** Set on a recipe's first page only: how many clips the QR code leads to. */
+      clipCount: number;
     }
   | {
       kind: "album";
@@ -68,6 +71,8 @@ function paginateRecipe(recipe: ExportSnapshot["recipes"][number]): RecipeChunk[
       steps: [],
       continued: !first,
       showNote: false,
+      recipeId: recipe.id,
+      clipCount: first ? (recipe.clipCount ?? 0) : 0,
     };
     if (first && recipe.marginNote) {
       chunk.showNote = true;

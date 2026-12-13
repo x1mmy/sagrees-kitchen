@@ -35,8 +35,8 @@ describe("migration contract", () => {
     expect(sql).not.toContain("to authenticated");
   });
 
-  it("seeds The Fam and a private media bucket without membership leftovers", () => {
-    expect(sql).toContain("'10000000-0000-4000-8000-000000000001', 'The Fam'");
+  it("seeds Our Family and a private media bucket without membership leftovers", () => {
+    expect(sql).toContain("'10000000-0000-4000-8000-000000000001', 'Our Family'");
     expect(sql).toContain("on conflict (id) do nothing");
     expect(sql).toContain("public = false");
     expect(sql).toContain("10485760");
@@ -64,6 +64,6 @@ describe("print html", () => {
   it("rejects network URLs", () => {
     expect(() => assertOfflinePrintHtml("<img src='https://example.com/a.jpg'>")).toThrow(/network/);
     expect(() => assertOfflinePrintHtml("background: url(//cdn.example/a.png)")).toThrow(/network/);
-    expect(() => assertOfflinePrintHtml("<h1>The Fam</h1>")).not.toThrow();
+    expect(() => assertOfflinePrintHtml("<h1>Our Family</h1>")).not.toThrow();
   });
 });

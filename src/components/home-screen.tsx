@@ -63,7 +63,7 @@ export function HomeScreen({
           <>
             <span className="mb-3 flex items-center gap-2 text-headline-semibold text-text-primary lg:hidden">
               <img src="/logo.png" alt="" width={28} height={28} className="size-7 rounded-lg" />
-              Hand Me Down
+              Sagree&apos;s Kitchen
             </span>
             <Greeting />
           </>
@@ -211,11 +211,7 @@ function ShelfCard({ recipe, index, size }: { recipe: RecipeCard; index: number;
               className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] group-active:scale-[0.98]"
             />
           ) : (
-            <div className="flex size-full items-center bg-accent-50 p-4">
-              <p className={cx("font-hand text-accent-700", large ? "text-title-1-medium" : "text-title-3-medium")}>
-                {recipe.marginNote || recipe.title}
-              </p>
-            </div>
+            <div aria-hidden className="winnie-tile size-full" />
           )}
         </div>
         <p className={cx("mt-2 line-clamp-2 text-text-primary", large ? "text-title-3-semibold" : "text-headline-semibold")}>{recipe.title}</p>
@@ -250,9 +246,7 @@ function RecipeRows({ recipes }: { recipes: RecipeCard[] }) {
                 {recipe.heroUrl ? (
                   <img src={recipe.heroUrl} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
                 ) : (
-                  <div className="flex size-full items-center bg-accent-50 p-6">
-                    <p className="line-clamp-4 font-hand text-title-2-medium text-accent-700">{recipe.marginNote || recipe.title}</p>
-                  </div>
+                  <div aria-hidden className="winnie-tile size-full" />
                 )}
                 {recipe.favourite ? (
                   <span className="absolute end-3 top-3 flex size-8 items-center justify-center rounded-full bg-background-primary-default/90 shadow-sm backdrop-blur-md">
@@ -274,10 +268,14 @@ function RecipeRows({ recipes }: { recipes: RecipeCard[] }) {
 
 function Empty({ title, body, action, className }: { title: string; body: string; action?: React.ReactNode; className?: string }) {
   return (
-    <div className={cx("mx-4 rounded-3xl bg-background-primary-default px-6 py-12 text-center shadow-card lg:mx-0 lg:py-20", className)}>
-      <p className="text-title-3-semibold text-text-primary">{title}</p>
-      <p className="mt-1 text-body-regular text-text-secondary lg:text-headline-regular">{body}</p>
-      {action}
+    <div className={cx("mx-4 overflow-hidden rounded-3xl bg-background-primary-default text-center shadow-card lg:mx-0", className)}>
+      {/* Winnie the Pini keeps the empty book company. */}
+      <div aria-hidden className="winnie-tile h-40 lg:h-56" />
+      <div className="px-6 pb-12 pt-8 lg:pb-16">
+        <p className="text-title-3-semibold text-text-primary">{title}</p>
+        <p className="mt-1 text-body-regular text-text-secondary lg:text-headline-regular">{body}</p>
+        {action}
+      </div>
     </div>
   );
 }

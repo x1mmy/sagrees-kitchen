@@ -8,9 +8,9 @@ function snapshot(steps: string[]): ExportSnapshot {
   return {
     version: 1,
     bookId: "book",
-    title: "The Fam",
+    title: "Our Family",
     subtitle: "Recipes from three kitchens",
-    clothId: "olive",
+    clothId: "aqua",
     bleed: false,
     capturedAt: "2026-11-07T00:00:00.000Z",
     recipes: [

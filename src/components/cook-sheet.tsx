@@ -31,6 +31,7 @@ import { ApiError, api } from "@/lib/client-api";
 import { formatQuantity, scaleServings } from "@/lib/fractions";
 import { COURSE_LABEL, formatMinutes } from "@/lib/format";
 import { resolveCookedUpdate, undoToastRemaining } from "@/lib/persistence-feedback";
+import { ClipShelf } from "@/components/recipe-clips";
 import type { RecipeDetail } from "@/lib/types";
 import { cx } from "@/utils/cx";
 
@@ -187,8 +188,8 @@ export function CookSheet({ recipe }: { recipe: RecipeDetail }) {
           {recipe.heroUrl ? (
             <img src={recipe.heroUrl} alt="" className="size-full object-cover" />
           ) : (
-            <div className="flex size-full flex-col items-center justify-center gap-4 bg-accent-50 p-10">
-              <p className="max-w-md text-center font-hand text-title-1-medium text-accent-700">{recipe.marginNote || recipe.title}</p>
+            <div className="winnie-tile flex size-full items-end p-4 pb-10 lg:p-8">
+              {/* The margin note already shows under the title, so the tile stays art only. */}
               {recipe.canEdit ? (
                 <ButtonLink href={`/recipes/${recipe.id}/edit#photo`} variant="secondary" leadingIcon={RiCamera3Line} className="rounded-full px-4">
                   Add a photo
@@ -242,7 +243,7 @@ export function CookSheet({ recipe }: { recipe: RecipeDetail }) {
         <p className="text-body-medium text-accent-600">
           {COURSE_LABEL[recipe.course]}, {recipe.kitchenName}
         </p>
-        <h1 className="mt-1 max-w-3xl pe-20 text-display-4-bold text-text-primary lg:text-display-2-bold">{recipe.title}</h1>
+        <h1 className="title-display mt-1 max-w-3xl pe-20 text-display-4-bold text-text-primary lg:text-display-2-bold">{recipe.title}</h1>
         <p className="mt-2 text-headline-regular text-text-secondary">
           Handed down by <span className="text-text-primary">{recipe.handedDownBy}</span>
           {recipe.recipeBy && recipe.recipeBy !== recipe.handedDownBy ? <>, from {recipe.recipeBy}&apos;s kitchen</> : null}
@@ -266,6 +267,8 @@ export function CookSheet({ recipe }: { recipe: RecipeDetail }) {
             Made it
           </Button>
         </div>
+
+        <ClipShelf clips={recipe.clips} />
 
         <div className="mt-8 grid gap-8 lg:mt-12 lg:grid-cols-[minmax(340px,420px)_1fr] lg:gap-14">
           <section aria-labelledby="ingredients" className="self-start lg:sticky lg:top-24 lg:rounded-3xl lg:bg-background-primary-default lg:p-6 lg:shadow-card">

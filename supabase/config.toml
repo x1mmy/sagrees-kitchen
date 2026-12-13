@@ -1,7 +1,7 @@
-# Local Supabase config for Hand Me Down.
+# Local Supabase config for Sagree's Kitchen.
 # Migrations in supabase/migrations are NOT applied to the remote project.
 
-project_id = "hand-me-down"
+project_id = "sagrees-kitchen"
 
 [api]
 enabled = true
