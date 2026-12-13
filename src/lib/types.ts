@@ -123,10 +123,10 @@ export type AlbumView = {
 };
 
 export const COVER_CLOTHS = [
-  { id: "olive", name: "Olive Cloth", background: "#4B5544", color: "#FAF8F4" },
-  { id: "oatmeal", name: "Oatmeal Linen", background: "#DFD8CB", color: "#171614" },
-  { id: "oxblood", name: "Oxblood Buckram", background: "#6B2D24", color: "#FAF8F4" },
-  { id: "navy", name: "Navy Bookcloth", background: "#232F3E", color: "#FAF8F4" },
+  { id: "aqua", name: "Pond Aqua", background: "#A5E8F0", color: "#062E36" },
+  { id: "blush", name: "Peony Blush", background: "#EFCFD4", color: "#062E36" },
+  { id: "leaf", name: "Leaf Green", background: "#3F7D4E", color: "#F2FAFA" },
+  { id: "teal", name: "Deep Teal", background: "#0D6977", color: "#F2FAFA" },
 ] as const;
 
 export type CoverId = (typeof COVER_CLOTHS)[number]["id"];
@@ -151,6 +151,8 @@ export type ExportSnapshot = {
     marginNote: string;
     ingredients: string[];
     steps: string[];
+    /** Ready videos and voice notes; above zero the printed page gets a QR code. */
+    clipCount?: number;
   }>;
   albums: Array<{
     name: string;

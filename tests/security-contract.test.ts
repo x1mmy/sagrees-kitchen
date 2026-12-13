@@ -66,7 +66,7 @@ describe("print snapshot", () => {
       bookId: BOOK,
       title: "Our Family",
       subtitle: "Family edition",
-      clothId: "olive",
+      clothId: "aqua",
       bleed: false,
       capturedAt: "2026-11-07T00:00:00.000Z",
       recipes: [

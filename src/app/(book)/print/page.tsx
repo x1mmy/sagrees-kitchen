@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PrintPage() {
   const { repo, principal, book } = await loadBook();
-  const snapshot = await repo.buildPreviewSnapshot(principal, book.id, "olive", false);
+  const snapshot = await repo.buildPreviewSnapshot(principal, book.id, "aqua", false);
   return (
     <Screen>
       <ScreenHeader title="Print" />

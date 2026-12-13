@@ -19,8 +19,10 @@ import {
   clipExtension,
   friendlyStorageError,
   isAllowedClipMime,
+  MAX_CLIP_BOOK_BYTES,
   MAX_CLIPS,
   MAX_CLIPS_PER_RECIPE,
+  UPLOAD_LINK_MS,
   MAX_VOICE_NOTE_MS,
   sniffClip,
   type ClipKind,
@@ -263,16 +265,29 @@ export class SupabaseRepository {
     if (kind === "audio" && durationMs > MAX_VOICE_NOTE_MS) throw new AppError(422, "Keep voice notes under 10 minutes");
     const { supabase } = await this.client(principal);
     await this.requireRecipe(supabase, bookId, recipeId);
-    const [perRecipe, perBook] = await Promise.all([
-      supabase.from("recipe_clips").select("id", { count: "exact", head: true }).eq("recipe_id", recipeId).neq("status", "rejected"),
-      supabase.from("recipe_clips").select("id", { count: "exact", head: true }).eq("book_id", bookId).neq("status", "rejected"),
-    ]);
-    raise(perRecipe.error);
-    raise(perBook.error);
-    if ((perRecipe.count ?? 0) >= MAX_CLIPS_PER_RECIPE) throw new AppError(422, `A recipe holds up to ${MAX_CLIPS_PER_RECIPE} clips`);
-    if ((perBook.count ?? 0) >= MAX_CLIPS) throw new AppError(422, "This book has enough clips");
+    // Live clips, plus removed ones whose upload link could still be used (2 hours).
+    // Anything not confirmed counts at its kind's maximum, since a link can carry that much.
+    const cutoff = new Date(Date.now() - UPLOAD_LINK_MS).toISOString();
+    const { data: rows, error: rowsError } = await supabase
+      .from("recipe_clips")
+      .select("recipe_id, kind, status, size_bytes, storage_path")
+      .eq("book_id", bookId)
+      .or(`status.neq.rejected,created_at.gt.${cutoff}`);
+    raise(rowsError);
+    const counted = (rows ?? []) as { recipe_id: string; kind: ClipKind; status: string; size_bytes: number; storage_path: string }[];
+    const live = counted.filter((row) => row.status !== "rejected");
+    if (live.filter((row) => row.recipe_id === recipeId).length >= MAX_CLIPS_PER_RECIPE) {
+      throw new AppError(422, `A recipe holds up to ${MAX_CLIPS_PER_RECIPE} clips. Remove one first.`);
+    }
+    const used = counted.reduce((sum, row) => sum + (row.status === "ready" ? Number(row.size_bytes) : CLIP_LIMITS[row.kind].bytes), 0);
+    if (counted.length >= MAX_CLIPS || used + CLIP_LIMITS[kind].bytes > MAX_CLIP_BOOK_BYTES) {
+      throw new AppError(422, "The book's storage for videos and voice notes is full. Delete a few old ones to make room.");
+    }
+    // ponytail: count then insert is not atomic; two uploads racing can each pass. The
+    // rate limit and per-file cap keep the overshoot small; move to a DB function if it matters.
+    await this.sweepOrphanClips(bookId, new Set(live.map((row) => row.storage_path)));
     const clipId = randomUUID();
-    const path = `book/${bookId}/${recipeId}/${clipId}.${clipExtension(mime)}`;
+    const path = `book/${bookId}/${clipId}.${clipExtension(mime)}`;
     const created = await supabase.from("recipe_clips").insert({
       id: clipId,
       book_id: bookId,
@@ -325,6 +340,26 @@ export class SupabaseRepository {
     return { ok: true };
   }
 
+  /**
+   * Removes stored files with no live clip behind them: a removed clip whose
+   * upload link was reused, or an upload nobody confirmed. Best effort.
+   */
+  private async sweepOrphanClips(bookId: string, livePaths: Set<string>): Promise<void> {
+    try {
+      const bucket = createServiceClient().storage.from("clips");
+      const { data, error } = await bucket.list(`book/${bookId}`, { limit: 1000 });
+      if (error || !data) return;
+      // Folders come back with no id; only files can be orphans.
+      const orphans = data
+        .filter((object) => object.id)
+        .map((object) => `book/${bookId}/${object.name}`)
+        .filter((path) => !livePaths.has(path));
+      if (orphans.length) await bucket.remove(orphans);
+    } catch (caught) {
+      console.error("Could not sweep orphan clips", caught);
+    }
+  }
+
   /** First 16 bytes only, through a ranged read, so a 50 MB video is never pulled whole. */
   private async readClipHead(path: string): Promise<Uint8Array | null> {
     const signed = await createServiceClient().storage.from("clips").createSignedUrl(path, 60);
@@ -342,8 +377,10 @@ export class SupabaseRepository {
     if (!data) return;
     const removed = await createServiceClient().storage.from("clips").remove([data.storage_path]);
     if (removed.error) throw new AppError(500, "Couldn't delete that clip. Try again in a moment.");
-    const deleted = await supabase.from("recipe_clips").delete().eq("id", clipId).eq("book_id", bookId);
-    raise(deleted.error);
+    // Kept as a rejected row, not deleted: its upload link may still work for a while,
+    // so it keeps counting toward the caps until then (see startClip).
+    const hidden = await supabase.from("recipe_clips").update({ status: "rejected" }).eq("id", clipId).eq("book_id", bookId);
+    raise(hidden.error);
   }
 
   /** A short-lived link the video or audio player streams from, with seeking. */
@@ -850,12 +887,18 @@ export class SupabaseRepository {
   ): Promise<ExportSnapshot> {
     const { supabase } = await this.client(principal);
     // One parallel batch instead of a query per recipe.
-    const [book, rowsResult, albums] = await Promise.all([
+    const [book, rowsResult, albums, clipsResult] = await Promise.all([
       this.getBook(principal, bookId),
       supabase.from("recipes").select("*").eq("book_id", bookId).is("deleted_at", null),
       this.listAlbums(principal, bookId),
+      supabase.from("recipe_clips").select("recipe_id").eq("book_id", bookId).eq("status", "ready"),
     ]);
     raise(rowsResult.error);
+    raise(clipsResult.error);
+    const clipCounts = new Map<string, number>();
+    for (const clip of (clipsResult.data ?? []) as { recipe_id: string }[]) {
+      clipCounts.set(clip.recipe_id, (clipCounts.get(clip.recipe_id) ?? 0) + 1);
+    }
     const detailed = ((rowsResult.data ?? []) as RecipeRow[]).map((row) => toDetail(row, book, false));
     const recipes = detailed;
     let embedded = 0;
@@ -863,7 +906,7 @@ export class SupabaseRepository {
       version: 1,
       bookId,
       title: book.title,
-      subtitle: `${recipes.length} recipes from ${book.kitchenCount} kitchens`,
+      subtitle: `${recipes.length} ${recipes.length === 1 ? "recipe" : "recipes"} from ${book.kitchenCount} ${book.kitchenCount === 1 ? "kitchen" : "kitchens"}`,
       clothId: coverById(clothId).id,
       bleed,
       capturedAt: new Date().toISOString(),
@@ -885,6 +928,7 @@ export class SupabaseRepository {
             return qty ? `${qty} ${ingredient.item}`.replace(/\s+/g, " ").trim() : ingredient.item;
           }),
           steps: recipe.steps,
+          clipCount: clipCounts.get(recipe.id) ?? 0,
         })),
       albums: await Promise.all(
         albums

@@ -198,7 +198,7 @@ async function dispatch(request: Request, slug: string[]): Promise<Response> {
       return json({ message: "Use your browser's print dialog. This host cannot run the PDF worker." }, 422);
     }
     const body = await readJson<{ clothId?: string; bleed?: boolean }>(request);
-    const clothId = body.clothId && isCover(body.clothId) ? body.clothId : "olive";
+    const clothId = body.clothId && isCover(body.clothId) ? body.clothId : "aqua";
     const finish = beginExport(ip);
     try {
       const result = await repo.createExport(principal, b, { clothId, bleed: Boolean(body.bleed) }, renderSnapshotPdf);

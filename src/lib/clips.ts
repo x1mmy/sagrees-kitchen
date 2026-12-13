@@ -18,6 +18,10 @@ export const CLIP_LIMITS: Record<ClipKind, { bytes: number; label: string }> = {
 export const MAX_VOICE_NOTE_MS = 10 * 60 * 1000;
 export const MAX_CLIPS_PER_RECIPE = 6;
 export const MAX_CLIPS = 300;
+/** All clips in the book together. Supabase's free plan has 1 GB, shared with photos. */
+export const MAX_CLIP_BOOK_BYTES = 750 * 1024 * 1024;
+/** Supabase signed upload links last 2 hours; a removed clip keeps counting until its link is dead. */
+export const UPLOAD_LINK_MS = 2 * 60 * 60 * 1000;
 
 const MIMES: Record<ClipKind, readonly string[]> = {
   video: ["video/mp4", "video/quicktime", "video/webm"],
