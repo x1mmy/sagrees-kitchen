@@ -1,0 +1,138 @@
+/* Hand Me Down app-level rules, loaded after BoardUI's globals. */
+
+:root {
+  --tabbar-h: 56px;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  background: var(--color-background-secondary-default);
+}
+
+body {
+  overflow-x: clip;
+  font-variant-numeric: tabular-nums;
+}
+
+/* iOS zooms into any focused field under 16px. Unlayered, so it beats utilities. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Horizontal shelves scroll without a visible bar. */
+.shelf {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.shelf::-webkit-scrollbar {
+  display: none;
+}
+
+/* Room under content for the fixed tab bar on phones. */
+.pb-tabbar {
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 24px);
+}
+@media (min-width: 64rem) {
+  .pb-tabbar {
+    padding-bottom: 0;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Stash Labs credit, matched to stashlabs.com.au ---------------------- */
+.stash-credit {
+  --sl-accent: #e5522a;
+  --sl-ink: #16130f;
+  --sl-muted: #6e675d;
+  --sl-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  color: var(--sl-ink);
+  outline: none;
+}
+.stash-credit__by {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sl-muted);
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  padding-bottom: 2px;
+  transition: color 0.2s, background-size 0.35s var(--sl-ease);
+}
+.stash-credit__mark {
+  width: 18px;
+  height: 18px;
+  overflow: visible;
+}
+.stash-credit__fold {
+  fill: var(--sl-accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.35s var(--sl-ease);
+}
+.stash-credit__word {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28em;
+  font-family: var(--font-plex-sans), system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+.stash-credit__stash {
+  font-weight: 600;
+}
+.stash-credit__stop {
+  width: 5px;
+  height: 6px;
+  margin-left: -0.15em;
+  overflow: visible;
+  fill: var(--sl-accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.35s var(--sl-ease);
+}
+.stash-credit:hover .stash-credit__by,
+.stash-credit:focus-visible .stash-credit__by {
+  color: var(--sl-ink);
+  background-size: 100% 1px;
+}
+.stash-credit:hover .stash-credit__fold,
+.stash-credit:focus-visible .stash-credit__fold {
+  transform: scaleY(-1);
+}
+.stash-credit:hover .stash-credit__stop,
+.stash-credit:focus-visible .stash-credit__stop {
+  transform: translateY(-3px) rotate(-12deg);
+}
+.stash-credit:focus-visible {
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px var(--color-border-focus-ring);
+}

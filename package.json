@@ -1,0 +1,43 @@
+{
+  "name": "hand-me-down",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Private shared family recipe book. Browser-only, organised by household kitchens.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "pdf:worker": "tsx scripts/render-pdf.ts"
+  },
+  "dependencies": {
+    "@remixicon/react": "^4.9.0",
+    "@supabase/ssr": "^0.6.1",
+    "@supabase/supabase-js": "^2.49.8",
+    "@tailwindcss/postcss": "^4.3.5",
+    "motion": "^12.43.0",
+    "next": "^15.5.29",
+    "playwright": "^1.55.0",
+    "react": "^19.1.0",
+    "react-aria-components": "^1.22.1",
+    "react-dom": "^19.1.0",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.5",
+    "tailwind-merge": "^3.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.21",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "eslint": "^9.26.0",
+    "eslint-config-next": "^15.5.29",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3"
+  }
+}
